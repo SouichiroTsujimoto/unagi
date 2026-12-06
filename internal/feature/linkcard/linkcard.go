@@ -160,8 +160,8 @@ func splitMarkdownFences(body string) []mdPart {
 }
 
 var (
-	cardDirectiveRE = mustCompile(`(?m)^@[card]\((https?://[^)\s]+)\)\s*$`)
-	bareURLLineRE   = mustCompile(`(?m)^(https?://[^\s<>]+|<https?://[^>\s]+>)\s*$`)
+	cardDirectiveRE = mustCompile(`(?m)^@\[card\]\((https?://[^)\s]+)\)[ \t]*\r?$`)
+	bareURLLineRE   = mustCompile(`(?m)^(https?://[^\s<>]+|<https?://[^>\s]+>)[ \t]*\r?$`)
 )
 
 func (c *Cards) expandProse(ctx context.Context, prose string, sync bool) string {

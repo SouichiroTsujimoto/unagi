@@ -155,3 +155,94 @@ func TestExpandThenRenderYouTube(t *testing.T) {
 		t.Fatalf("expand failed: %s", expanded)
 	}
 }
+
+func TestExpandPreservesBlankLineBeforeCodeFence(t *testing.T) {
+	t.Parallel()
+	cards := New(nil)
+	ctx := context.Background()
+
+	cases := []struct {
+		name  string
+		body  string
+		fence string
+	}{
+		{
+			name:  "bare url lf",
+			body:  "https://example.com/article\n\n```go\nfmt.Println(\"hi\")\n```\n",
+			fence: "```go",
+		},
+		{
+			name:  "bare url trailing spaces",
+			body:  "https://example.com/article   \t\n\n```go\nfmt.Println(\"hi\")\n```\n",
+			fence: "```go",
+		},
+		{
+			name:  "bare url crlf",
+			body:  "https://example.com/article\r\n\r\n```go\r\nfmt.Println(\"hi\")\r\n```\r\n",
+			fence: "```go",
+		},
+		{
+			name:  "youtube bare url",
+			body:  "https://www.youtube.com/watch?v=dQw4w9WgXcQ\n\n```sh\necho hi\n```\n",
+			fence: "```sh",
+		},
+		{
+			name:  "card directive lf",
+			body:  "@[card](https://example.com/article)\n\n```go\nfmt.Println(\"hi\")\n```\n",
+			fence: "```go",
+		},
+		{
+			name:  "card directive crlf",
+			body:  "@[card](https://example.com/article)\r\n\r\n```go\r\nfmt.Println(\"hi\")\r\n```\r\n",
+			fence: "```go",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			out, err := cards.ExpandMarkdown(ctx, tc.body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			endFig := strings.Index(out, "</figure>")
+			if endFig < 0 {
+				t.Fatalf("expected figure tag, got %q", out)
+			}
+			fenceIdx := strings.Index(out, tc.fence)
+			if fenceIdx < 0 {
+				t.Fatalf("missing code fence %q in %q", tc.fence, out)
+			}
+			if fenceIdx < endFig {
+				t.Fatalf("fence appeared before figure: %q", out)
+			}
+			between := out[endFig+len("</figure>") : fenceIdx]
+			if !strings.Contains(between, "\n\n") {
+				t.Fatalf("expected blank line between </figure> and %s, got %q in %q", tc.fence, between, out)
+			}
+		})
+	}
+}
+
+func TestExpandCardDirective(t *testing.T) {
+	t.Parallel()
+	cards := New(nil)
+	ctx := context.Background()
+
+	out, err := cards.ExpandMarkdown(ctx, "@[card](https://example.com/directive)\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, `data-linkcard-url="https://example.com/directive"`) {
+		t.Fatalf("expected @[card] directive to expand, got %q", out)
+	}
+
+	nonMatch := "@c(https://example.com/not-a-card)\n"
+	got, err := cards.ExpandMarkdown(ctx, nonMatch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != nonMatch {
+		t.Fatalf("expected @c(...) not to expand, got %q", got)
+	}
+}
