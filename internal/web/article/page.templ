@@ -13,14 +13,14 @@ templ ShowPage(meta layout.PageMeta, post article.Article) {
 				<header class="space-y-6 border-b border-base-content/10 pb-8">
 					<p class="text-base-content/45 text-sm">
 						<a href="/" class="hover:text-base-content hover:underline">articles</a>
-						<span aria-hidden="true"> / </span>
+						<span aria-hidden="true">/ </span>
 						<span>{ post.Title }</span>
 					</p>
 					<div class="flex items-center justify-between gap-4">
 						<h1 class="min-w-0 text-2xl font-semibold tracking-tight leading-snug">
 							if post.Emoji != "" {
 								<span aria-hidden="true">{ post.Emoji }</span>
-								<span> </span>
+								<span></span>
 							}
 							{ post.Title }
 						</h1>
@@ -62,6 +62,9 @@ templ ShowPage(meta layout.PageMeta, post article.Article) {
 				<div class="article-prose">
 					@templ.Raw(post.HTML)
 					<article-linkcards class="contents"></article-linkcards>
+					if meta.Assets.Has(layout.AssetArticleMath) {
+						<article-math class="contents"></article-math>
+					}
 				</div>
 				<div class="article-end">
 					<span class="article-end-line" aria-hidden="true"></span>
@@ -90,7 +93,7 @@ templ TagPage(meta layout.PageMeta, tag string, articles []article.Article) {
 			<header class="space-y-3">
 				<p class="text-base-content/45 text-sm">
 					<a href="/" class="hover:text-base-content hover:underline">articles</a>
-					<span aria-hidden="true"> / </span>
+					<span aria-hidden="true">/ </span>
 					<span>{ tag }</span>
 				</p>
 				<h1 class="text-xl font-semibold tracking-tight">{ tag }</h1>
@@ -98,7 +101,6 @@ templ TagPage(meta layout.PageMeta, tag string, articles []article.Article) {
 					トピック「{ tag }」の記事一覧です。
 				</p>
 			</header>
-
 			if len(articles) == 0 {
 				<p class="text-base-content/55 text-[15px]">該当する記事はまだありません。</p>
 			} else {
@@ -110,7 +112,7 @@ templ TagPage(meta layout.PageMeta, tag string, articles []article.Article) {
 									<h2 class="text-[15px] font-medium tracking-tight group-hover:underline group-focus-visible:underline">
 										if post.Emoji != "" {
 											<span aria-hidden="true">{ post.Emoji }</span>
-											<span> </span>
+											<span></span>
 										}
 										{ post.Title }
 									</h2>

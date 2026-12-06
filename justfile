@@ -23,23 +23,35 @@ chroma-css:
 vendor-islands:
     #!/usr/bin/env bash
     set -euo pipefail
-    mkdir -p static/vendor
+    mkdir -p static/vendor static/vendor/katex/fonts
     ISLAND_VER=5.0.1
     PREACT_VER=10.26.4
     HTM_VER=3.1.1
     PCE_VER=4.3.0
+    KATEX_VER=0.19.1
     curl -fsSL "https://unpkg.com/@11ty/is-land@${ISLAND_VER}/is-land.js" -o static/vendor/is-land.js
     curl -fsSL "https://unpkg.com/preact@${PREACT_VER}/dist/preact.module.js" -o static/vendor/preact.module.js
     curl -fsSL "https://unpkg.com/preact@${PREACT_VER}/hooks/dist/hooks.module.js" -o static/vendor/preact-hooks.module.js
     curl -fsSL "https://unpkg.com/htm@${HTM_VER}/dist/htm.module.js" -o static/vendor/htm.module.js
     curl -fsSL "https://unpkg.com/htm@${HTM_VER}/preact/index.mjs" -o static/vendor/htm-preact.module.js
     curl -fsSL "https://unpkg.com/preact-custom-element@${PCE_VER}/dist/preact-custom-element.esm.js" -o static/vendor/preact-custom-element.esm.js
+    curl -fsSL "https://unpkg.com/katex@${KATEX_VER}/dist/katex.mjs" -o static/vendor/katex/katex.mjs
+    katex_css="$(curl -fsSL "https://unpkg.com/katex@${KATEX_VER}/dist/katex-swap.min.css")"
+    fonts="$(printf '%s' "$katex_css" | grep -oE 'fonts/[^)]+\.woff2' | sort -u)"
+    rm -f static/vendor/katex/fonts/*.woff2
+    for font in $fonts; do
+      curl -fsSL "https://unpkg.com/katex@${KATEX_VER}/dist/${font}" -o "static/vendor/katex/${font}"
+    done
+    printf '%s' "$katex_css" \
+      | sed -E 's/,url\(fonts\/[^)]+\.woff\) format\("woff"\),url\(fonts\/[^)]+\.ttf\) format\("truetype"\)//g' \
+      > static/vendor/katex/katex.min.css
     printf '%s\n' \
       '# Vendored island runtime (pinned). Re-fetch with: just vendor-islands' \
       "is-land=@11ty/is-land@${ISLAND_VER}" \
       "preact=preact@${PREACT_VER}" \
       "htm=htm@${HTM_VER}" \
       "preact-custom-element=preact-custom-element@${PCE_VER}" \
+      "katex=katex@${KATEX_VER}" \
       > static/vendor/VERSIONS.txt
     echo "vendored island deps into static/vendor"
 
