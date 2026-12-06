@@ -281,7 +281,7 @@ func TestPageSpecificIslandAssets(t *testing.T) {
 		{
 			path:     "/",
 			contains: []string{"/static/islands/braille-lab.js"},
-			excludes: []string{"is-land.js", "article-share.js", "article-engagement.js", "admin-comments.js"},
+			excludes: []string{"is-land.js", "article-share.js", "article-engagement.js", "article-math.js", "katex.min.css", "admin-comments.js"},
 		},
 		{
 			path: "/articles/hello-unagi",
@@ -291,15 +291,15 @@ func TestPageSpecificIslandAssets(t *testing.T) {
 				"/static/islands/article-linkcards.js",
 				`import="/static/islands/article-engagement.js"`,
 			},
-			excludes: []string{"braille-lab.js", "admin-comments.js", "admin-stickers.js"},
+			excludes: []string{"braille-lab.js", "article-math.js", "katex.min.css", "admin-comments.js", "admin-stickers.js"},
 		},
 		{
 			path:     "/about",
-			excludes: []string{"type=\"importmap\"", "/static/vendor/is-land.js", "/static/islands/"},
+			excludes: []string{"type=\"importmap\"", "/static/vendor/is-land.js", "/static/islands/", "katex.min.css"},
 		},
 		{
 			path:     "/tags/Go",
-			excludes: []string{"type=\"importmap\"", "/static/vendor/is-land.js", "/static/islands/"},
+			excludes: []string{"type=\"importmap\"", "/static/vendor/is-land.js", "/static/islands/", "katex.min.css"},
 		},
 	}
 	for _, tt := range tests {
@@ -318,6 +318,66 @@ func TestPageSpecificIslandAssets(t *testing.T) {
 		for _, excluded := range tt.excludes {
 			if strings.Contains(body, excluded) {
 				t.Errorf("%s unexpectedly contains %q", tt.path, excluded)
+			}
+		}
+	}
+}
+
+func TestArticleMathAssets(t *testing.T) {
+	router, articles, _, _ := newTestRouter(t)
+	ctx := context.Background()
+	created, err := articles.Create(ctx, article.SaveInput{
+		Slug:        "math-post",
+		Title:       "数式テスト",
+		Emoji:       "📐",
+		Type:        "tech",
+		Topics:      []string{"Math"},
+		BodyMD:      "電流 $I_d, I_s$ とベクトル:\n\n$$\n\\begin{pmatrix}\nx \\\\\ny\n\\end{pmatrix}\n$$\n",
+		PublishedAt: time.Date(2026, 8, 2, 9, 0, 0, 0, time.FixedZone("Asia/Tokyo", 9*60*60)),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := articles.Publish(ctx, created.ID, created.RevisionID, created.PublishedAt); err != nil {
+		t.Fatal(err)
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/articles/math-post", nil)
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status=%d body=%s", rec.Code, rec.Body.String())
+	}
+	body := rec.Body.String()
+	for _, want := range []string{
+		"/static/vendor/katex/katex.min.css",
+		"/static/islands/article-math.js",
+		"<article-math",
+		`data-math="inline"`,
+		`data-math="display"`,
+		`I_d, I_s`,
+		`\begin{pmatrix}`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("missing %q in math article page", want)
+		}
+	}
+
+	for _, assetPath := range []string{
+		"/static/vendor/katex/katex.min.css",
+		"/static/vendor/katex/katex.mjs",
+		"/static/vendor/katex/fonts/KaTeX_Main-Regular.woff2",
+		"/static/islands/article-math.js",
+	} {
+		req := httptest.NewRequest(http.MethodGet, assetPath, nil)
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK || rec.Body.Len() == 0 {
+			t.Fatalf("GET %s status=%d len=%d", assetPath, rec.Code, rec.Body.Len())
+		}
+		if strings.HasSuffix(assetPath, ".woff2") {
+			if got := rec.Header().Get("Cache-Control"); got != "public, max-age=604800" {
+				t.Fatalf("font cache-control=%q", got)
 			}
 		}
 	}
