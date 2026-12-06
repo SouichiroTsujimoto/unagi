@@ -17,7 +17,7 @@ import (
 
 const (
 	defaultSupabaseURL = "http://127.0.0.1:54321"
-	siteDescription    = "wuhu1slandの技術ノート"
+	siteDescription    = "wuhu1slandの技術記事"
 )
 
 type Config struct {

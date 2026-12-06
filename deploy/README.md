@@ -54,7 +54,7 @@
 
 `PORT`はVercelが注入するため環境変数へ登録しない。旧container構成の`PORT=8080`が残っていれば削除する。
 
-サイト名は`.unigo.toml`、説明は`internal/app`の`wuhu1slandの技術ノート`を正本とする。画像bucketは`images`、記事repositoryは`SouichiroTsujimoto/unagi-content`に固定しているため環境変数を設けない。`CLOUD_RUN_ORIGIN`も使わない。GitHub Actionsのrepository variablesにも入れない。
+サイト名は`.unigo.toml`、説明は`internal/app`の`wuhu1slandの技術記事`を正本とする。画像bucketは`images`、記事repositoryは`SouichiroTsujimoto/unagi-content`に固定しているため環境変数を設けない。`CLOUD_RUN_ORIGIN`も使わない。GitHub Actionsのrepository variablesにも入れない。
 
 `UNIGO_SITE_BASE_URL`をこのあと変えた場合は、Vercelの環境変数とSupabaseのSite URL / redirect URLを同じ値に揃えて再deployする。**ここがずれるとOAuth callbackとOriginチェックが落ちる。**症状はログインだけが失敗する形で出る。
 

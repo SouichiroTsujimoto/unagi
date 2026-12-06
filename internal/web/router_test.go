@@ -146,8 +146,8 @@ func TestBlogRoutes(t *testing.T) {
 		status   int
 		contains []string
 	}{
-		{name: "home", path: "/", status: 200, contains: []string{"<title>Posts · unagi</title>", "Hello from", "wuhu1sland", "unagiへようこそ", `aria-label="unagi トップへ"`, `/static/wuhu1sland-1.webp`}},
-		{name: "article", path: "/articles/hello-unagi", status: 200, contains: []string{"Hello", "<strong>unagi</strong>", "article-engagement", `slug="hello-unagi"`, "article-linkcards", `/og/articles/hello-unagi/`, `twitter:card" content="summary_large_image`, `og:image:width" content="1200`}},
+		{name: "home", path: "/", status: 200, contains: []string{"<title>Posts · unagi</title>", "Hello from", "wuhu1sland", "wuhu1slandの技術記事", "unagiへようこそ", `aria-label="unagi トップへ"`, `/static/wuhu1sland-1.webp`}},
+		{name: "article", path: "/articles/hello-unagi", status: 200, contains: []string{"<title>unagiへようこそ</title>", `property="og:title" content="unagiへようこそ"`, `name="twitter:title" content="unagiへようこそ"`, "Hello", "<strong>unagi</strong>", "article-engagement", `slug="hello-unagi"`, "article-linkcards", `/og/articles/hello-unagi/`, `twitter:card" content="summary_large_image`, `og:image:width" content="1200`}},
 		{name: "missing", path: "/articles/missing", status: 404},
 		{name: "tag", path: "/tags/Go", status: 200, contains: []string{"unagiへようこそ"}},
 		{name: "unknown tag", path: "/tags/unknown", status: 404},

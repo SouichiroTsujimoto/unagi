@@ -47,7 +47,7 @@ func (handler *Handler) Show(c echo.Context) error {
 	}
 
 	meta := layout.PageMeta{
-		Title:         handler.site.TitleWithSite(post.Title),
+		Title:         firstNonEmpty(post.Title, handler.site.Name),
 		Description:   firstNonEmpty(post.Summary, handler.site.Description),
 		Canonical:     handler.site.AbsoluteURL(post.Path()),
 		OGImage:       handler.site.AbsoluteURL(ogimage.Path(post)),
