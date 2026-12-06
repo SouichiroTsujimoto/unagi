@@ -3,14 +3,21 @@
 package db
 
 import (
-	"database/sql"
 	"fmt"
 	"strings"
+	"time"
 
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/uptrace/bun"
 	"github.com/uptrace/bun/dialect/pgdialect"
+)
 
-	_ "github.com/jackc/pgx/v5/stdlib"
+const (
+	defaultMaxOpenConns    = 3
+	defaultMaxIdleConns    = 1
+	defaultConnMaxIdleTime = 30 * time.Second
+	defaultConnMaxLifetime = 5 * time.Minute
 )
 
 // Config holds the Postgres connection string.
@@ -48,24 +55,30 @@ func redactDSN(dsn string) string {
 	return dsn
 }
 
-// Open connects with pgx and builds Bun. It does not apply SQL migrations.
+// Open configures a lazy pgx pool and builds Bun. It does not apply SQL migrations.
 func Open(cfg Config) (*bun.DB, error) {
 	cfg = cfg.WithDefaults()
 	return openPostgres(cfg.DSN)
 }
 
 func openPostgres(dsn string) (*bun.DB, error) {
-	if strings.TrimSpace(dsn) == "" {
+	dsn = strings.TrimSpace(dsn)
+	if dsn == "" {
 		return nil, fmt.Errorf("postgres dsn is required")
 	}
-	sqlDB, err := sql.Open("pgx", dsn)
+	connConfig, err := pgx.ParseConfig(dsn)
 	if err != nil {
-		return nil, fmt.Errorf("open postgres: %w", err)
+		return nil, fmt.Errorf("parse postgres dsn: %w", err)
 	}
-	if err := sqlDB.Ping(); err != nil {
-		_ = sqlDB.Close()
-		return nil, fmt.Errorf("ping postgres: %w", err)
-	}
+	// Avoid server-side prepared statements so pooled connections work on both
+	// Supabase session mode (5432) and transaction mode (6543).
+	connConfig.DefaultQueryExecMode = pgx.QueryExecModeSimpleProtocol
+
+	sqlDB := stdlib.OpenDB(*connConfig)
+	sqlDB.SetMaxOpenConns(defaultMaxOpenConns)
+	sqlDB.SetMaxIdleConns(defaultMaxIdleConns)
+	sqlDB.SetConnMaxIdleTime(defaultConnMaxIdleTime)
+	sqlDB.SetConnMaxLifetime(defaultConnMaxLifetime)
 
 	return bun.NewDB(sqlDB, pgdialect.New()), nil
 }

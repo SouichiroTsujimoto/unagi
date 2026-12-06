@@ -907,3 +907,19 @@ func signReaderJWT(t *testing.T, key *ecdsa.PrivateKey, sub, username, display, 
 	}
 	return s
 }
+
+func TestRecoverMiddleware(t *testing.T) {
+	t.Parallel()
+
+	router := web.New(web.Handlers{}, static.FS(), islands.FS())
+	router.GET("/__test-panic", func(c echo.Context) error {
+		panic("boom")
+	})
+
+	req := httptest.NewRequest(http.MethodGet, "/__test-panic", nil)
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+	if rec.Code != http.StatusInternalServerError {
+		t.Fatalf("status=%d want %d body=%s", rec.Code, http.StatusInternalServerError, rec.Body.String())
+	}
+}
