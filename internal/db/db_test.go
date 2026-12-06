@@ -30,3 +30,21 @@ func TestConfigWithDefaults(t *testing.T) {
 		t.Fatal("expected Label")
 	}
 }
+
+func TestOpenLazyAndPoolLimits(t *testing.T) {
+	t.Parallel()
+
+	database, err := Open(Config{DSN: "postgresql://postgres:postgres@127.0.0.1:1/postgres"})
+	if err != nil {
+		t.Fatalf("expected lazy Open without eager ping, got err: %v", err)
+	}
+	defer database.Close()
+
+	if got := database.DB.Stats().MaxOpenConnections; got != defaultMaxOpenConns {
+		t.Fatalf("MaxOpenConnections = %d, want %d", got, defaultMaxOpenConns)
+	}
+
+	if _, err := Open(Config{DSN: "://invalid"}); err == nil {
+		t.Fatal("expected invalid DSN to return error")
+	}
+}

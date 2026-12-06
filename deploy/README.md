@@ -23,7 +23,7 @@
 5. 接続文字列と、Settings > API Keysのpublishable / secretを控える。Legacyのanon / service_roleは使わない。JWTは`/auth/v1/.well-known/jwks.json`で検証するのでJWT secretは不要。
 6. サイト公開後に`/admin`からXログインし、DashboardのAuthentication > Usersで自分のUUIDを控える。そのUUIDだけを`UNIGO_ADMIN_USER_IDS`へ入れる。変更後はVercelを再deployする。
 
-`UNIGO_DB_DSN`はpoolerのsession mode(ポート5432)を使う。直接接続(`db.<ref>.supabase.co`)はIPv6のみで届かないことがあり、transaction mode(6543)はprepared statementと衝突する。
+`UNIGO_DB_DSN`はpoolerのtransaction mode(ポート6543)またはsession mode(ポート5432)を使う。直接接続(`db.<ref>.supabase.co`)はIPv6のみで届かないことがある。アプリ側で`QueryExecModeSimpleProtocol`を有効化しているためtransaction modeでもprepared statementと衝突せず、Vercelの複数インスタンス並走時は接続上限に余裕のあるtransaction mode(6543)を推奨する。
 
 ローカルは`supabase start`が同じ`supabase/migrations/`を流す。既存のローカルDBをbun時代から引き継いでいる場合は`supabase db reset`。
 
@@ -43,7 +43,7 @@
 
 | 変数 | 値 | Sensitive |
 | --- | --- | --- |
-| `UNIGO_DB_DSN` | pooler session mode(5432) | yes |
+| `UNIGO_DB_DSN` | pooler transaction mode(6543)またはsession mode(5432) | yes |
 | `UNIGO_SUPABASE_URL` | `https://YOUR_REF.supabase.co` | |
 | `UNIGO_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_...` | |
 | `UNIGO_SUPABASE_SECRET_KEY` | `sb_secret_...` | yes |

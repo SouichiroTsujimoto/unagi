@@ -33,6 +33,10 @@ func OpenTest(t *testing.T) *bun.DB {
 	if err != nil {
 		t.Skipf("postgres unavailable (%v); run: supabase start", err)
 	}
+	if err := database.PingContext(t.Context()); err != nil {
+		_ = database.Close()
+		t.Skipf("postgres unavailable (%v); run: supabase start", err)
+	}
 	if _, err := database.Exec("SELECT pg_advisory_lock(?)", testAdvisoryLockKey); err != nil {
 		_ = database.Close()
 		t.Fatalf("advisory lock: %v", err)

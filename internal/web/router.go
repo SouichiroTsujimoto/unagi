@@ -2,6 +2,7 @@ package web
 
 import (
 	"io/fs"
+	"log/slog"
 	"net/http"
 
 	"github.com/SouichiroTsujimoto/unagi/internal/web/about"
@@ -16,6 +17,7 @@ import (
 	webogimage "github.com/SouichiroTsujimoto/unagi/internal/web/ogimage"
 	"github.com/SouichiroTsujimoto/unagi/internal/web/sitemap"
 	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v4/middleware"
 )
 
 type Handlers struct {
@@ -37,6 +39,17 @@ func New(h Handlers, staticFiles, islandFiles fs.FS) *echo.Echo {
 	router.HideBanner = true
 	router.HidePort = true
 	router.Use(requestLog())
+	router.Use(middleware.RecoverWithConfig(middleware.RecoverConfig{
+		LogErrorFunc: func(c echo.Context, err error, stack []byte) error {
+			slog.Error("panic recovered",
+				"method", c.Request().Method,
+				"path", c.Request().URL.Path,
+				"err", err,
+				"stack", string(stack),
+			)
+			return err
+		},
+	}))
 
 	router.GET("/static/islands/*", staticHandler(islandFiles))
 	router.GET("/static/*", staticHandler(staticFiles))
