@@ -11,6 +11,7 @@ const (
 	AssetBrailleLab Assets = 1 << iota
 	AssetArticleShare
 	AssetArticleLinkcards
+	AssetArticleMath
 	AssetArticleEngagement
 	AssetAdminEngagement
 )

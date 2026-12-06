@@ -66,6 +66,9 @@ templ Document(meta PageMeta) {
 				<link rel="preconnect" href={ meta.Preconnect } crossorigin="anonymous"/>
 			}
 			<script src="/static/theme.js"></script>
+			if meta.Assets.Has(AssetArticleMath) {
+				<link rel="stylesheet" href="/static/vendor/katex/katex.min.css"/>
+			}
 			<link rel="stylesheet" href="/static/app.css"/>
 			if meta.Assets.NeedsImportMap() {
 				<script type="importmap">
@@ -91,6 +94,9 @@ templ Document(meta PageMeta) {
 			}
 			if meta.Assets.Has(AssetArticleLinkcards) {
 				<script type="module" src="/static/islands/article-linkcards.js"></script>
+			}
+			if meta.Assets.Has(AssetArticleMath) {
+				<script type="module" src="/static/islands/article-math.js"></script>
 			}
 			if src := devReloadScriptURL(); src != "" {
 				<script src={ src } defer></script>

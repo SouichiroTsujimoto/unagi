@@ -303,6 +303,25 @@ func TestRenderHTMLPendingCard(t *testing.T) {
 	}
 }
 
+func TestRenderHTMLBareURLBeforeCodeFence(t *testing.T) {
+	t.Parallel()
+	a := New(nil, WithEmbeds(linkcard.New(nil)))
+	md := "https://example.com/post\n\n```go\npackage main\n```\n"
+	html, err := a.RenderHTML(context.Background(), md)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(html, `data-linkcard-url="https://example.com/post"`) {
+		t.Fatalf("missing linkcard: %s", html)
+	}
+	if !strings.Contains(html, `<pre`) || !strings.Contains(html, `class="chroma"`) {
+		t.Fatalf("code fence was not rendered as code block: %s", html)
+	}
+	if strings.Contains(html, "```") {
+		t.Fatalf("raw code fence leaked into HTML block: %s", html)
+	}
+}
+
 func TestRenderMarkdownImagesLazy(t *testing.T) {
 	t.Parallel()
 

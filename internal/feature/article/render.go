@@ -30,6 +30,7 @@ var markdown = func() goldmark.Markdown {
 		goldmark.WithExtensions(
 			extension.GFM,
 			extension.Footnote,
+			&mathExtension{},
 			highlighting.NewHighlighting(
 				highlighting.WithStyle("github"),
 				highlighting.WithFormatOptions(
@@ -55,6 +56,7 @@ var markdown = func() goldmark.Markdown {
 var policy = func() *bluemonday.Policy {
 	p := bluemonday.UGCPolicy()
 	p.AllowAttrs("class").OnElements("div", "aside", "pre", "code", "span", "details", "figure", "figcaption", "a", "img", "iframe")
+	p.AllowAttrs(mathAttrName).OnElements("div", "span")
 	p.AllowAttrs("open").OnElements("details")
 	p.AllowElements("aside", "details", "summary", "figure", "figcaption", "iframe", "noscript")
 	p.AllowAttrs("id").OnElements("h1", "h2", "h3", "h4", "h5", "h6", "li", "sup", "a")

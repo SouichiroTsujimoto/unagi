@@ -227,6 +227,22 @@
 		font-size: 0.8em;
 	}
 
+	.article-prose .article-math {
+		color: var(--color-base-content);
+	}
+
+	.article-prose .article-math-display {
+		display: block;
+		margin-top: 1.25rem;
+		margin-bottom: 1.25rem;
+		padding: 0.35rem 0;
+		max-width: 100%;
+		overflow-x: auto;
+		overflow-y: hidden;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: thin;
+	}
+
 	.article-message {
 		border: 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent);
 		border-radius: 0.75rem;
@@ -1448,3 +1464,17 @@ html[data-theme="black"] .site-header-theme.swap input:not(:checked) ~ .swap-off
 	transition: none;
 }
 
+/* KaTeX overrides (unlayered so they beat vendored katex.min.css). */
+.article-prose .katex {
+	font-size: 1.1em;
+	color: var(--color-base-content);
+}
+
+.article-prose .article-math-display > .katex-display {
+	margin: 0;
+	min-width: max-content;
+}
+
+.article-prose .katex-error {
+	color: var(--color-error) !important;
+}

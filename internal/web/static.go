@@ -22,7 +22,7 @@ func staticHandler(files fs.FS) echo.HandlerFunc {
 
 func staticCacheControl(name string) string {
 	switch strings.ToLower(path.Ext(name)) {
-	case ".webp", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".svg":
+	case ".webp", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".svg", ".woff2":
 		return staticImageCacheControl
 	default:
 		return ""
