@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	chromahtml "github.com/alecthomas/chroma/v2/formatters/html"
+	"github.com/alecthomas/chroma/v2/lexers"
 	"github.com/microcosm-cc/bluemonday"
 	"github.com/yuin/goldmark"
 	highlighting "github.com/yuin/goldmark-highlighting/v2"
@@ -23,31 +24,34 @@ var (
 	detailsBlockRE = regexp.MustCompile(`(?s):::details\s+([^\r\n]+)\r?\n(.*?)\r?\n:::`)
 )
 
-var markdown = goldmark.New(
-	goldmark.WithExtensions(
-		extension.GFM,
-		extension.Footnote,
-		&mathExtension{},
-		highlighting.NewHighlighting(
-			highlighting.WithStyle("github"),
-			highlighting.WithFormatOptions(
-				chromahtml.WithClasses(true),
-				chromahtml.WithAllClasses(true),
+var markdown = func() goldmark.Markdown {
+	lexers.Register(newMojoLexer())
+	return goldmark.New(
+		goldmark.WithExtensions(
+			extension.GFM,
+			extension.Footnote,
+			&mathExtension{},
+			highlighting.NewHighlighting(
+				highlighting.WithStyle("github"),
+				highlighting.WithFormatOptions(
+					chromahtml.WithClasses(true),
+					chromahtml.WithAllClasses(true),
+				),
 			),
 		),
-	),
-	goldmark.WithParserOptions(
-		parser.WithAutoHeadingID(),
-		parser.WithASTTransformers(
-			util.Prioritized(&imgAttrTransformer{}, 100),
+		goldmark.WithParserOptions(
+			parser.WithAutoHeadingID(),
+			parser.WithASTTransformers(
+				util.Prioritized(&imgAttrTransformer{}, 100),
+			),
 		),
-	),
-	goldmark.WithRendererOptions(
-		html.WithHardWraps(),
-		html.WithXHTML(),
-		html.WithUnsafe(),
-	),
-)
+		goldmark.WithRendererOptions(
+			html.WithHardWraps(),
+			html.WithXHTML(),
+			html.WithUnsafe(),
+		),
+	)
+}()
 
 var policy = func() *bluemonday.Policy {
 	p := bluemonday.UGCPolicy()
