@@ -68,3 +68,23 @@ func TestShowPageMathAssets(t *testing.T) {
 		}
 	})
 }
+
+func TestShowPageBreadcrumbUsesSlug(t *testing.T) {
+	t.Parallel()
+
+	meta := layout.PageMeta{Title: "Mojo/MAXの勉強のためにレイトレーシングを実装してみた"}
+	post := featurearticle.Article{
+		Slug:  "mojo-max-raytracing",
+		Title: "Mojo/MAXの勉強のためにレイトレーシングを実装してみた",
+		HTML:  "<p>hello</p>",
+	}
+	var buf bytes.Buffer
+	if err := ShowPage(meta, post).Render(context.Background(), &buf); err != nil {
+		t.Fatal(err)
+	}
+	got := buf.String()
+	want := `<a href="/" class="hover:text-base-content hover:underline">articles</a> <span aria-hidden="true">/ </span> <span>mojo-max-raytracing</span>`
+	if !strings.Contains(got, want) {
+		t.Fatalf("breadcrumb %q not found in rendered HTML", want)
+	}
+}
